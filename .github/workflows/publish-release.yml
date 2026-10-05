@@ -1,0 +1,54 @@
+name: Publish tested DMGs
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Successful Build Mac DMGs run ID
+        required: true
+        type: string
+      tag:
+        description: Release tag
+        required: true
+        default: v0.2.0
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ inputs.tag }}
+      BUILD_RUN_ID: ${{ inputs.build_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify the source build passed
+        run: |
+          test "$(gh api "repos/$GH_REPO" --jq .private)" = true
+          STATUS="$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID" --jq .conclusion)"
+          test "$STATUS" = success
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run_id }}
+          pattern: YouTube-to-MP3-Converter-*
+          merge-multiple: true
+          path: installers
+      - name: Upload installers and publish the private release
+        run: |
+          test -s "installers/YouTube to MP3 Converter-arm64.dmg"
+          test -s "installers/YouTube to MP3 Converter-x86_64.dmg"
+          sha256sum installers/*.dmg > installers/SHA256SUMS.txt
+          if ! gh release view "$RELEASE_TAG" >/dev/null; then
+            gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" \
+              --title "YouTube to MP3 Converter 0.2.0" \
+              --notes-file Resources/Release-notes.md
+          fi
+          gh release upload "$RELEASE_TAG" installers/*.dmg installers/SHA256SUMS.txt --clobber
+          gh release edit "$RELEASE_TAG" --notes-file Resources/Release-notes.md --draft=false --latest
