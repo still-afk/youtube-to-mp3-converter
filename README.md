@@ -2,6 +2,25 @@
 
 A native macOS app that turns a selected part of a YouTube video into an MP3. Paste a link, load the video preview, mark the in and out points, then choose where to save the file.
 
+<img src="Resources/AppIcon.png" width="112" alt="App icon with an audio waveform and download arrow">
+
+## Install the Apple Silicon app
+
+No Terminal commands, Homebrew, Python, or developer tools are needed to install or use the release.
+
+1. Open [release 0.2.0](https://github.com/still-afk/youtube-to-mp3-converter/releases/tag/v0.2.0).
+2. Download the DMG asset ending in `arm64.dmg`.
+3. Open the DMG and drag YouTube to MP3 Converter into Applications.
+4. Open the app from Applications.
+
+The repository is private. Downloads require a GitHub account with repository access, or you can share the downloaded DMG file directly.
+
+This is a locally signed build, not Apple notarized. If macOS blocks it because the developer cannot be verified, review the warning and follow [Apple's Open Anyway instructions](https://support.apple.com/en-gb/102445) through System Settings > Privacy & Security. Do not override a damaged-app or malware warning. [Apple's security guidance](https://support.apple.com/en-gb/102445)
+
+The final Apple Silicon build passed six core tests, MP3 clip export, video-track merging, bundled tool launch, app launch, bundled icon presence, and disk-image integrity checks. See the [successful build run](https://github.com/still-afk/youtube-to-mp3-converter/actions/runs/37376973769). Interactive playback and the full YouTube-to-save-dialog flow still need a user test.
+
+The sections below are for developers who want to build or change the app.
+
 ## Shareable DMG
 
 The project now has a self-contained DMG packaging path. It includes yt-dlp, Deno, FFmpeg, and ffprobe inside the app, plus an Applications shortcut on the disk image. The recipient does not need Homebrew or Terminal.
