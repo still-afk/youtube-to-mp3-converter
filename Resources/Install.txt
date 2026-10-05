@@ -1,0 +1,22 @@
+YouTube to MP3 Converter
+
+1. Drag YouTube to MP3 Converter into the Applications folder.
+2. Open the app from Applications.
+3. Paste a YouTube link, load the preview, mark your clip, and save the MP3.
+
+This build includes its download and audio tools. You do not need Homebrew
+or Terminal to use it.
+
+This is a private test build, not an Apple-notarized release. macOS may block
+its first launch. Review that warning before deciding whether to open it.
+Your Mac's security policy may prevent opening an unnotarized app.
+
+Use the arm64 DMG for Apple Silicon Macs. Use the x86_64 DMG for Intel Macs.
+The app requires macOS 13 or later. Some bundled tool versions may require
+a newer version; test this build on the recipient's Mac before relying on it.
+
+Download only videos you own or have permission to save. Private, restricted,
+paid, and ongoing live videos are not supported.
+
+Third-party source archives, version information, and build instructions
+are included on this disk and inside the app's Resources/ThirdParty folder.

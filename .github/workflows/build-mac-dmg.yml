@@ -1,0 +1,40 @@
+name: Build Mac DMGs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: arm64
+          - runner: macos-15-intel
+            architecture: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build helpers
+        run: brew install gh ripgrep
+      - name: Build and package self-contained app
+        run: bash scripts/package-dmg.sh
+      - name: Smoke test bundled audio tools
+        run: |
+          brew install ffmpeg
+          bash scripts/test-bundled-tools.sh
+      - name: Upload private build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YouTube-to-MP3-Converter-${{ matrix.architecture }}
+          path: dist/*.dmg
+          retention-days: 14
+          if-no-files-found: error
