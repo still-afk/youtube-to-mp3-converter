@@ -31,6 +31,12 @@ jobs:
         run: |
           brew install ffmpeg
           bash scripts/test-bundled-tools.sh
+      - name: Check app launches without crashing
+        run: |
+          open "dist/YouTube to MP3 Converter.app"
+          sleep 5
+          pgrep -x ClipAudio
+          pkill -x ClipAudio
       - name: Upload private build artifact
         uses: actions/upload-artifact@v4
         with:

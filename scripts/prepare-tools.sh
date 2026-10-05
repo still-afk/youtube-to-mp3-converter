@@ -73,7 +73,7 @@ cd "ffmpeg-$FFMPEG_VERSION"
 make -j "$JOBS"
 cp ffmpeg ffprobe "$ROOT/tools/"
 cp COPYING.LGPLv2.1 LICENSE.md "$ROOT/notices/"
-cp config.h config.log ffbuild/config.mak "$ROOT/notices/"
+cp config.h ffbuild/config.log ffbuild/config.mak "$ROOT/notices/"
 cd "$ROOT"
 for TOOL in tools/ffmpeg tools/ffprobe tools/deno; do
   # Only system libraries are acceptable in a shareable package.
