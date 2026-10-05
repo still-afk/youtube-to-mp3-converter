@@ -1,14 +1,13 @@
 # YouTube to MP3 Converter
 
-Download a DMG below, open it, and drag the app into Applications. This release includes its download and audio tools, so you do not need Terminal, Homebrew, Python, or Xcode to use it.
+Download the Apple Silicon DMG below, open it, and drag the app into Applications. This release includes its download and audio tools, so you do not need Terminal, Homebrew, Python, or Xcode to use it. The app has a custom audio-download icon.
 
 ## Choose a download
 
-- Choose the file ending in `arm64.dmg` for an Apple Silicon Mac.
-- Choose the file ending in `x86_64.dmg` for an Intel Mac.
+- Download the file ending in `arm64.dmg` for an Apple Silicon Mac. This release does not include an Intel build.
 - If you are unsure, open Apple menu > About This Mac. An Apple Chip entry means Apple Silicon, while an Intel Processor entry means Intel. [Apple's identification guide](https://support.apple.com/en-us/116943)
 
-These builds target macOS 13 or later. They have been built and checked on GitHub's macOS 15 runners, not on every supported macOS version.
+This build targets macOS 13 or later. It has been built and checked on a GitHub macOS 15 Apple Silicon runner, not on every supported macOS version.
 
 ## Install
 

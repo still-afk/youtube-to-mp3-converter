@@ -12,6 +12,8 @@ APP="$PWD/dist/YouTube to MP3 Converter.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/ClipAudio" "$APP/Contents/MacOS/ClipAudio"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+bash scripts/make-icon.sh
+cp .packaging/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 if [[ "${1:-}" == "--standalone" ]]; then
   bash scripts/prepare-tools.sh
   mkdir -p "$APP/Contents/Resources/Tools" "$APP/Contents/Resources/ThirdParty"

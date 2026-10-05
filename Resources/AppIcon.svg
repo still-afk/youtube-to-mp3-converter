@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#F2504B"/>
+      <stop offset="1" stop-color="#BF222E"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".03"/>
+    </linearGradient>
+  </defs>
+  <rect x="84" y="100" width="856" height="856" rx="194" fill="#40171B" opacity=".12"/>
+  <rect x="84" y="84" width="856" height="856" rx="194" fill="url(#tile)"/>
+  <rect x="87" y="87" width="850" height="850" rx="191" fill="none" stroke="url(#edge)" stroke-width="6"/>
+  <g stroke="#731C25" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".16" transform="translate(0 12)">
+    <path d="M248 414V558 M312 356V616 M376 298V674 M440 366V606 M504 424V548"/>
+    <path d="M708 358V598 M641 531L708 598L775 531"/>
+    <path d="M230 708V742Q230 790 278 790H746Q794 790 794 742V708"/>
+  </g>
+  <g stroke="#FFF9F5" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M248 414V558 M312 356V616 M376 298V674 M440 366V606 M504 424V548"/>
+    <path d="M708 358V598 M641 531L708 598L775 531"/>
+    <path d="M230 708V742Q230 790 278 790H746Q794 790 794 742V708"/>
+  </g>
+</svg>

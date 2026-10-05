@@ -11,7 +11,7 @@ This is a private test build, not an Apple-notarized release. macOS may block
 its first launch. Review that warning before deciding whether to open it.
 Your Mac's security policy may prevent opening an unnotarized app.
 
-Use the arm64 DMG for Apple Silicon Macs. Use the x86_64 DMG for Intel Macs.
+This release is for Apple Silicon Macs only. It does not include an Intel build.
 The app requires macOS 13 or later. Some bundled tool versions may require
 a newer version; test this build on the recipient's Mac before relying on it.
 

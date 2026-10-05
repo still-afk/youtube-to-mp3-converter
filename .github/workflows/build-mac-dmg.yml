@@ -1,4 +1,4 @@
-name: Build Mac DMGs
+name: Build Apple Silicon DMG
 
 on:
   workflow_dispatch:
@@ -8,15 +8,7 @@ permissions:
 
 jobs:
   package:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            architecture: arm64
-          - runner: macos-15-intel
-            architecture: x86_64
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15
     timeout-minutes: 60
     env:
       GH_TOKEN: ${{ github.token }}
@@ -33,6 +25,7 @@ jobs:
           bash scripts/test-bundled-tools.sh
       - name: Check app launches without crashing
         run: |
+          test -s "dist/YouTube to MP3 Converter.app/Contents/Resources/AppIcon.icns"
           open "dist/YouTube to MP3 Converter.app"
           sleep 5
           pgrep -x ClipAudio
@@ -40,7 +33,7 @@ jobs:
       - name: Upload private build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: YouTube-to-MP3-Converter-${{ matrix.architecture }}
+          name: YouTube-to-MP3-Converter-arm64
           path: dist/*.dmg
           retention-days: 14
           if-no-files-found: error

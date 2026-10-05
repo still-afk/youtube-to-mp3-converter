@@ -6,7 +6,7 @@ A native macOS app that turns a selected part of a YouTube video into an MP3. Pa
 
 The project now has a self-contained DMG packaging path. It includes yt-dlp, Deno, FFmpeg, and ffprobe inside the app, plus an Applications shortcut on the disk image. The recipient does not need Homebrew or Terminal.
 
-The DMG has not been built yet. Building the Swift app and creating the disk image requires a Mac. The development environment for this project is Linux.
+Building the Swift app and creating the disk image requires a Mac. The project uses a GitHub-hosted Apple Silicon Mac runner for packaging. The primary development environment is Linux.
 
 To build the DMG on your Mac, install Xcode command line tools and the build helpers:
 
@@ -25,7 +25,7 @@ bash scripts/package-dmg.sh
 
 This builds FFmpeg and LAME from source, bundles the tools, runs the Swift tests, signs the app locally, and writes `dist/YouTube to MP3 Converter-arm64.dmg` or `dist/YouTube to MP3 Converter-x86_64.dmg`. Source archives, versions, and build settings are included for the bundled tools. The standalone preparation script needs internet access.
 
-An alternative is the included GitHub Actions workflow, `.github/workflows/build-mac-dmg.yml`. It has a manual trigger and builds separate DMGs on Apple Silicon and Intel Mac runners, then uploads private build artifacts. It does not publish a public release. GitHub documents those runner architectures in its [hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+An alternative is the included GitHub Actions workflow, `.github/workflows/build-mac-dmg.yml`. It has a manual trigger and builds an Apple Silicon DMG, then uploads a private build artifact. The separate `publish-release.yml` workflow verifies that the build succeeded and uploads the installer to a private release. GitHub documents the runner architecture in its [hosted runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
 
 The default package is ad hoc signed, not Apple notarized. A DMG alone does not provide an Apple notarization ticket. For a release that avoids unverified-developer warnings, use Developer ID signing and notarize the app and disk image. See [Apple's distribution guidance](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution).
 
@@ -57,7 +57,7 @@ open "dist/YouTube to MP3 Converter.app"
 
 The development build script runs the unit tests, builds the executable, creates `dist/YouTube to MP3 Converter.app`, and applies a local ad hoc signature. You can move the resulting app to Applications. In this development build the downloader and encoding tools remain external dependencies. Use `package-dmg.sh` for a bundled, shareable build.
 
-This source package is not a prebuilt or notarized app. The macOS interface and Swift tests have not been compiled or run in the Linux environment where this project was written. Build and test on your Mac before relying on it.
+The source package is not itself a prebuilt or notarized app. The macOS interface compiles on the GitHub runner and the six Swift tests pass. Installer checks also test the bundled tools and app launch. Interactive playback and the full YouTube-to-save-dialog flow still need a user test.
 
 You can also open `Package.swift` in Xcode and run the `ClipAudio` executable target. Use the build script to produce an app you can open from Finder.
 
@@ -86,6 +86,7 @@ Preview stopping uses a periodic playback observer, not a sample-accurate bounda
 - Save dialog and Show in Finder.
 - Homebrew tool discovery on Apple Silicon and Intel Macs.
 - Bundled tool discovery for self-contained builds.
+- Custom audio-download icon, packaged in macOS ICNS format.
 - Temporary preview cleanup after replacement and normal app shutdown.
 - Staged export so a cancelled encode does not overwrite an existing MP3.
 - URL, timestamp, clip range, and command construction tests.
@@ -121,6 +122,7 @@ scripts/package-dmg.sh           Build a self-contained installer disk image
 scripts/prepare-tools.sh         Prepare standalone tools and source archives
 scripts/test-bundled-tools.sh    Test the packaged encoder and merge operation
 scripts/test-audio.sh            Offline FFmpeg integration test
+scripts/make-icon.sh             Create the macOS icon from the included PNG
 .github/workflows/               Manual Mac build workflow
 ```
 

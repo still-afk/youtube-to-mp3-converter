@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       build_run_id:
-        description: Successful Build Mac DMGs run ID
+        description: Successful Apple Silicon DMG build run ID
         required: true
         type: string
       tag:
@@ -37,13 +37,12 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.build_run_id }}
-          pattern: YouTube-to-MP3-Converter-*
+          name: YouTube-to-MP3-Converter-arm64
           merge-multiple: true
           path: installers
       - name: Upload installers and publish the private release
         run: |
           test -s "installers/YouTube to MP3 Converter-arm64.dmg"
-          test -s "installers/YouTube to MP3 Converter-x86_64.dmg"
           sha256sum installers/*.dmg > installers/SHA256SUMS.txt
           if ! gh release view "$RELEASE_TAG" >/dev/null; then
             gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" \
