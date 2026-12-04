@@ -2,6 +2,10 @@
 
 Download the Apple Silicon DMG below, open it, and drag the app into Applications. This release includes its download and audio tools, so you do not need Terminal, Homebrew, Python, or Xcode to use it. The app has a custom audio-download icon.
 
+## What's new in 0.3.0
+
+The app now keeps yt-dlp up to date by itself. YouTube changes broke the yt-dlp copy in 0.2.0, which caused errors such as "n challenge solving failed" and "This video is not available." Version 0.3.0 checks for a yt-dlp update once a day. If a download fails in a way that a newer release may fix, it updates and retries once.
+
 ## Choose a download
 
 - Download the file ending in `arm64.dmg` for an Apple Silicon Mac. This release does not include an Intel build.
@@ -32,6 +36,6 @@ No Terminal commands are needed for installation or normal use. A notarized rele
 
 ## Limits
 
-This is an early build. Automated checks cover core URL and timestamp rules, selected MP3 export, video-track merging, bundled tool launch, app launch, and DMG integrity. Interactive playback, YouTube extraction, saving through the Mac dialog, and behavior on the recipient's Mac still need a user test.
+This is an early build. Automated checks cover core URL and timestamp rules, yt-dlp self-update from an older release, selected MP3 export, video-track merging, bundled tool launch, app launch, and DMG integrity. Interactive playback, YouTube extraction, saving through the Mac dialog, and behavior on the recipient's Mac still need a user test.
 
 Download only videos you own or have permission to save. Private, paid, restricted, and ongoing live videos are not supported. The repository is private, so GitHub downloads require an account with access. You can also send the DMG file directly.

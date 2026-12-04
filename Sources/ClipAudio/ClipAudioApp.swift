@@ -9,6 +9,10 @@ struct ClipAudioApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var model = ClipModel()
 
+    init() {
+        if CommandLine.arguments.contains("--update-downloader") { HeadlessUpdate.run() }
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView(model: model)
@@ -79,8 +83,9 @@ struct ContentView: View {
                 HStack {
                     Text(model.toolMessage).font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Button("Check tools") { model.checkTools() }
-                        .disabled(model.busy)
+                    if model.updatingDownloader { ProgressView().controlSize(.small) }
+                    Button("Check tools") { model.checkToolsAndUpdate() }
+                        .disabled(model.busy || model.updatingDownloader)
                 }
                 if !model.toolsReady {
                     Text("In Terminal, run: brew install yt-dlp ffmpeg deno")

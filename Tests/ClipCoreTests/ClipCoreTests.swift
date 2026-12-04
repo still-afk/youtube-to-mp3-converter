@@ -64,4 +64,36 @@ final class ClipCoreTests: XCTestCase {
         XCTAssertTrue(args.contains("192k"))
         XCTAssertEqual(args.last, output.path)
     }
+
+    func testDownloaderVersions() {
+        XCTAssertEqual(DownloaderVersion.parse("2026.11.23\n"), "2026.11.23")
+        XCTAssertEqual(DownloaderVersion.parse("WARNING: something\n2026.11.22.232654\n"), "2026.11.22.232654")
+        XCTAssertNil(DownloaderVersion.parse("ERROR: not a version"))
+        XCTAssertTrue(DownloaderVersion.isNewer("2026.11.23", than: "2026.08.19"))
+        XCTAssertTrue(DownloaderVersion.isNewer("2026.11.23.1", than: "2026.11.23"))
+        XCTAssertTrue(DownloaderVersion.isNewer("2026.11.23", than: "2026.11.22.232654"))
+        XCTAssertFalse(DownloaderVersion.isNewer("2026.11.23", than: "2026.11.23"))
+        XCTAssertFalse(DownloaderVersion.isNewer("2026.08.19", than: "2026.11.23"))
+    }
+
+    func testUpdateSchedule() {
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertTrue(DownloaderUpdatePolicy.isDue(lastCheck: nil, now: now))
+        XCTAssertFalse(DownloaderUpdatePolicy.isDue(lastCheck: now.addingTimeInterval(-3600), now: now))
+        XCTAssertTrue(DownloaderUpdatePolicy.isDue(lastCheck: now.addingTimeInterval(-90_000), now: now))
+        XCTAssertTrue(DownloaderUpdatePolicy.isDue(lastCheck: now.addingTimeInterval(3600), now: now))
+    }
+
+    func testDetectsYouTubeBreakage() {
+        let log = """
+        WARNING: Your yt-dlp version (2026.08.19) is older than 90 days!
+        WARNING: [youtube] R7lwlVj8_vw: n challenge solving failed: Some formats may be missing.
+        ERROR: [youtube] R7lwlVj8_vw: This video is not available
+        """
+        XCTAssertTrue(DownloaderUpdatePolicy.suggestsOutdatedDownloader(log))
+        XCTAssertEqual(DownloaderUpdatePolicy.lastError(in: log),
+                       "ERROR: [youtube] R7lwlVj8_vw: This video is not available")
+        XCTAssertFalse(DownloaderUpdatePolicy.suggestsOutdatedDownloader(
+            "ERROR: [youtube] abcdefghijk: Private video. Sign in if you've been granted access"))
+    }
 }

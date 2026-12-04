@@ -111,7 +111,9 @@ struct Tools {
             throw ClipError.missingTool(name)
         }
         _ = try locate("ffprobe")
-        return try Tools(downloader: locate("yt-dlp"), ffmpeg: locate("ffmpeg"),
+        // DMG builds run the self-updating copy in Application Support once it exists.
+        let downloader = try ManagedDownloader.current ?? locate("yt-dlp")
+        return try Tools(downloader: downloader, ffmpeg: locate("ffmpeg"),
                          deno: locate("deno"), environment: environment)
     }
 }

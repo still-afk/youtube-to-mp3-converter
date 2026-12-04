@@ -8,7 +8,7 @@ A native macOS app that turns a selected part of a YouTube video into an MP3. Pa
 
 No Terminal commands, Homebrew, Python, or developer tools are needed to install or use the release.
 
-1. Open [release 0.2.0](https://github.com/still-afk/youtube-to-mp3-converter/releases/tag/v0.2.0).
+1. Open [release 0.3.0](https://github.com/still-afk/youtube-to-mp3-converter/releases/tag/v0.3.0).
 2. Download the DMG asset ending in `arm64.dmg`.
 3. Open the DMG and drag YouTube to MP3 Converter into Applications.
 4. Open the app from Applications.
@@ -108,20 +108,30 @@ Preview stopping uses a periodic playback observer, not a sample-accurate bounda
 - Custom audio-download icon, packaged in macOS ICNS format.
 - Temporary preview cleanup after replacement and normal app shutdown.
 - Staged export so a cancelled encode does not overwrite an existing MP3.
-- URL, timestamp, clip range, and command construction tests.
+- Daily yt-dlp self-update with one automatic retry when YouTube changes break a download.
+- URL, timestamp, clip range, command construction, version, and update policy tests.
+- CI check that updates an old yt-dlp release through the app itself.
 
 ## Restrictions and troubleshooting
 
 Download only material you own or have permission to save. This app does not handle DRM, private videos, browser cookies, paid content, login requirements, or ongoing livestreams. It does not bypass access restrictions.
 
-YouTube can change its download behavior. If loading fails, expand Command details and update your tools:
+YouTube changes its player every few weeks, and some changes break older yt-dlp releases. The DMG build keeps yt-dlp current on its own:
+
+- On first launch, the app copies its bundled yt-dlp to `~/Library/Application Support/YouTube to MP3 Converter/Tools/`. It runs that copy from then on. A signed app cannot rewrite files inside its own bundle, so the bundled copy stays as a fallback.
+- At most once a day, on launch, the app runs `yt-dlp -U` on that copy. yt-dlp downloads the latest stable release from GitHub and checks it against the release's `SHA2-256SUMS` file before replacing the old file.
+- If a download fails with an error that a newer yt-dlp may fix, the app forces an update and retries once. If yt-dlp is already current, the app says so. That usually means YouTube changed something and the yt-dlp fix has not shipped yet.
+- Check tools also forces an update check.
+- A newer app release with a newer bundled yt-dlp replaces an older managed copy.
+
+The app downloads yt-dlp updates from GitHub and runs them. It does not download anything else. Deno and FFmpeg update only when you install a new app release. The yt-dlp challenge solver, yt-dlp-ejs, ships inside the yt-dlp executable and updates with it. [yt-dlp runtime announcement](https://github.com/yt-dlp/yt-dlp/issues/15012)
+
+Development builds without bundled tools use Homebrew's yt-dlp, which cannot update itself. Update it with:
 
 ```sh
 brew update
 brew upgrade yt-dlp ffmpeg deno
 ```
-
-yt-dlp requires its yt-dlp-ejs component as well as a JavaScript runtime for full YouTube support. If the log mentions missing EJS support, repair or update the yt-dlp installation. The app does not automatically download scripts or packages. [yt-dlp runtime announcement](https://github.com/yt-dlp/yt-dlp/issues/15012)
 
 The app requests H.264 video and M4A audio for native playback compatibility. If those formats are unavailable, it reports an error instead of silently downloading an incompatible preview. Audio export cannot improve the original source quality.
 
