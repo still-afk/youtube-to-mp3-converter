@@ -122,6 +122,17 @@ public enum DownloaderVersion {
             }
     }
 
+    /// Reads one hash from a sha256sum-style file, such as yt-dlp's SHA2-256SUMS.
+    public static func checksum(for name: String, in sums: String) -> String? {
+        for line in sums.split(whereSeparator: \.isNewline) {
+            let fields: [Substring] = line.split(separator: " ")
+            if fields.count == 2 && fields[1] == Substring(name) {
+                return fields[0].lowercased()
+            }
+        }
+        return nil
+    }
+
     public static func isNewer(_ candidate: String, than current: String) -> Bool {
         let a = candidate.split(separator: ".").map { Int($0) ?? 0 }
         let b = current.split(separator: ".").map { Int($0) ?? 0 }

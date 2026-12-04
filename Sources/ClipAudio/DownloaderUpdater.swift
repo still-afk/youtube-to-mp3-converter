@@ -132,11 +132,7 @@ enum DownloaderUpdater {
         }
         onOutput("Downloading yt-dlp \(tag) from \(base)/tag/\(tag)\n")
         let sums = try await fetch(URL(string: "\(base)/download/\(tag)/SHA2-256SUMS")!)
-        let expected = String(decoding: sums, as: UTF8.self)
-            .split(whereSeparator: \.isNewline)
-            .map { $0.split(separator: " ", omittingEmptySubsequences: true) }
-            .first { $0.count == 2 && $0[1] == "yt-dlp_macos" }
-            .map { String($0[0]).lowercased() }
+        let expected = DownloaderVersion.checksum(for: "yt-dlp_macos", in: String(decoding: sums, as: UTF8.self))
         guard let expected else {
             throw ClipError.processFailed("The yt-dlp \(tag) release has no checksum for yt-dlp_macos.")
         }

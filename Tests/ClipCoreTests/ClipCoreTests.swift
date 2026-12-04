@@ -76,6 +76,13 @@ final class ClipCoreTests: XCTestCase {
         XCTAssertFalse(DownloaderVersion.isNewer("2026.08.19", than: "2026.11.23"))
     }
 
+    func testChecksums() {
+        let sums = "AAAA  yt-dlp\nbbbb  yt-dlp_macos\ncccc  yt-dlp_macos.zip\n"
+        XCTAssertEqual(DownloaderVersion.checksum(for: "yt-dlp_macos", in: sums), "bbbb")
+        XCTAssertEqual(DownloaderVersion.checksum(for: "yt-dlp", in: sums), "aaaa")
+        XCTAssertNil(DownloaderVersion.checksum(for: "yt-dlp_linux", in: sums))
+    }
+
     func testUpdateSchedule() {
         let now = Date(timeIntervalSince1970: 1_000_000)
         XCTAssertTrue(DownloaderUpdatePolicy.isDue(lastCheck: nil, now: now))
