@@ -119,7 +119,7 @@ Download only material you own or have permission to save. This app does not han
 YouTube changes its player every few weeks, and some changes break older yt-dlp releases. The DMG build keeps yt-dlp current on its own:
 
 - On first launch, the app copies its bundled yt-dlp to `~/Library/Application Support/YouTube to MP3 Converter/Tools/`. It runs that copy from then on. A signed app cannot rewrite files inside its own bundle, so the bundled copy stays as a fallback.
-- At most once a day, on launch, the app runs `yt-dlp -U` on that copy. yt-dlp downloads the latest stable release from GitHub and checks it against the release's `SHA2-256SUMS` file before replacing the old file.
+- At most once a day, on launch, the app runs `yt-dlp -U` on that copy. yt-dlp downloads the latest stable release from GitHub and checks it against the release's `SHA2-256SUMS` file before replacing the old file. yt-dlp finds the latest version through GitHub's API, which allows 60 anonymous requests an hour per IP address. If GitHub refuses, the app downloads `yt-dlp_macos` and `SHA2-256SUMS` from the release download links and verifies the checksum itself.
 - If a download fails with an error that a newer yt-dlp may fix, the app forces an update and retries once. If yt-dlp is already current, the app says so. That usually means YouTube changed something and the yt-dlp fix has not shipped yet.
 - Check tools also forces an update check.
 - A newer app release with a newer bundled yt-dlp replaces an older managed copy.

@@ -1,3 +1,4 @@
+import CryptoKit
 import Darwin
 import Foundation
 import ClipCore
@@ -89,6 +90,19 @@ enum DownloaderUpdater {
         if output.text.contains("ERROR:") { succeeded = false }
         clearQuarantine(managed)
 
+        // yt-dlp asks api.github.com, which allows 60 anonymous requests an hour per IP.
+        // Shared networks can hit that, so fall back to the release download links.
+        if !succeeded {
+            do {
+                let installed = await version(of: managed, environment: environment)
+                if try await installLatestRelease(at: managed, current: installed, onOutput: onOutput) != nil {
+                    succeeded = true
+                }
+            } catch {
+                onOutput("Direct yt-dlp download failed: \(error.localizedDescription)\n")
+            }
+        }
+
         var after = await version(of: managed, environment: environment)
         if after == nil {
             // The new file does not run. Put the bundled copy back.
@@ -99,6 +113,53 @@ enum DownloaderUpdater {
         }
         if succeeded { UserDefaults.standard.set(Date(), forKey: lastCheckKey) }
         return DownloaderUpdate(before: current, after: after)
+    }
+
+    /// Returns the installed tag, or "current" if the installed copy is already the latest.
+    private static func installLatestRelease(at destination: URL, current: String?,
+                                             onOutput: @escaping @Sendable (String) -> Void) async throws -> String? {
+        let base = "https://github.com/yt-dlp/yt-dlp/releases"
+        // github.com/.../releases/latest redirects to .../releases/tag/<version>.
+        var request = URLRequest(url: URL(string: "\(base)/latest")!)
+        request.httpMethod = "HEAD"
+        let (_, response) = try await URLSession.shared.data(for: request)
+        guard let tag = response.url?.lastPathComponent, DownloaderVersion.parse(tag) == tag else {
+            throw ClipError.processFailed("Could not read the latest yt-dlp version from GitHub.")
+        }
+        if let current, !DownloaderVersion.isNewer(tag, than: current) {
+            onOutput("yt-dlp \(current) is the latest release.\n")
+            return "current"
+        }
+        onOutput("Downloading yt-dlp \(tag) from \(base)/tag/\(tag)\n")
+        let sums = try await fetch(URL(string: "\(base)/download/\(tag)/SHA2-256SUMS")!)
+        let expected = String(decoding: sums, as: UTF8.self)
+            .split(whereSeparator: \.isNewline)
+            .map { $0.split(separator: " ", omittingEmptySubsequences: true) }
+            .first { $0.count == 2 && $0[1] == "yt-dlp_macos" }
+            .map { String($0[0]).lowercased() }
+        guard let expected else {
+            throw ClipError.processFailed("The yt-dlp \(tag) release has no checksum for yt-dlp_macos.")
+        }
+        let binary = try await fetch(URL(string: "\(base)/download/\(tag)/yt-dlp_macos")!)
+        let actual = SHA256.hash(data: binary).map { String(format: "%02x", $0) }.joined()
+        guard actual == expected else {
+            throw ClipError.processFailed("The downloaded yt-dlp \(tag) did not match its published checksum.")
+        }
+        let folder = destination.deletingLastPathComponent()
+        let download = folder.appendingPathComponent(".yt-dlp-download-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: download) }
+        try binary.write(to: download, options: .atomic)
+        try install(download, at: destination)
+        onOutput("Updated yt-dlp to \(tag). Checksum verified.\n")
+        return tag
+    }
+
+    private static func fetch(_ url: URL) async throws -> Data {
+        let (data, response) = try await URLSession.shared.data(from: url)
+        guard let status = (response as? HTTPURLResponse)?.statusCode, status == 200 else {
+            throw ClipError.processFailed("GitHub returned an error for \(url.absoluteString).")
+        }
+        return data
     }
 
     static func version(of url: URL, environment: [String: String]) async -> String? {
