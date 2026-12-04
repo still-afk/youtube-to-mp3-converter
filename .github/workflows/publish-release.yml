@@ -10,7 +10,7 @@ on:
       tag:
         description: Release tag
         required: true
-        default: v0.2.0
+        default: v0.3.0
         type: string
 
 permissions:
@@ -46,7 +46,7 @@ jobs:
           sha256sum installers/*.dmg > installers/SHA256SUMS.txt
           if ! gh release view "$RELEASE_TAG" >/dev/null; then
             gh release create "$RELEASE_TAG" --draft --target "$GITHUB_SHA" \
-              --title "YouTube to MP3 Converter 0.2.0" \
+              --title "YouTube to MP3 Converter ${RELEASE_TAG#v}" \
               --notes-file Resources/Release-notes.md
           fi
           gh release upload "$RELEASE_TAG" installers/*.dmg installers/SHA256SUMS.txt --clobber

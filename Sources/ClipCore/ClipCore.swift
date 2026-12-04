@@ -108,3 +108,68 @@ public enum ExportCommand {
         ]
     }
 }
+
+/// yt-dlp versions are dates such as 2026.11.23, with an extra number for
+/// same-day or nightly builds, such as 2026.11.22.232654.
+public enum DownloaderVersion {
+    public static func parse(_ output: String) -> String? {
+        output.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .last { line in
+                line.contains(".") && line.split(separator: ".").allSatisfy {
+                    !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber }
+                }
+            }
+    }
+
+    /// Reads one hash from a sha256sum-style file, such as yt-dlp's SHA2-256SUMS.
+    public static func checksum(for name: String, in sums: String) -> String? {
+        for line in sums.split(whereSeparator: \.isNewline) {
+            let fields: [Substring] = line.split(separator: " ")
+            if fields.count == 2 && fields[1] == Substring(name) {
+                return fields[0].lowercased()
+            }
+        }
+        return nil
+    }
+
+    public static func isNewer(_ candidate: String, than current: String) -> Bool {
+        let a = candidate.split(separator: ".").map { Int($0) ?? 0 }
+        let b = current.split(separator: ".").map { Int($0) ?? 0 }
+        for index in 0..<max(a.count, b.count) {
+            let left = index < a.count ? a[index] : 0
+            let right = index < b.count ? b[index] : 0
+            if left != right { return left > right }
+        }
+        return false
+    }
+}
+
+public enum DownloaderUpdatePolicy {
+    public static let checkInterval: TimeInterval = 24 * 60 * 60
+
+    public static func isDue(lastCheck: Date?, now: Date) -> Bool {
+        guard let lastCheck else { return true }
+        let elapsed = now.timeIntervalSince(lastCheck)
+        return elapsed < 0 || elapsed >= checkInterval
+    }
+
+    /// yt-dlp prints these when YouTube changed something that a newer release may handle.
+    /// A false match costs one update check, because the app retries only after a real update.
+    private static let markers = [
+        "challenge solving failed", "nsig extraction failed", "signature extraction failed",
+        "is older than 90 days", "please report this issue on",
+        "no video formats found", "requested format is not available"
+    ]
+
+    public static func suggestsOutdatedDownloader(_ output: String) -> Bool {
+        let text = output.lowercased()
+        return markers.contains { text.contains($0) }
+    }
+
+    public static func lastError(in output: String) -> String? {
+        output.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .last { $0.hasPrefix("ERROR:") }
+    }
+}

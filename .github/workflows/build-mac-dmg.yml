@@ -23,6 +23,8 @@ jobs:
         run: |
           brew install ffmpeg
           bash scripts/test-bundled-tools.sh
+      - name: Check yt-dlp self-update from an old release
+        run: bash scripts/test-self-update.sh
       - name: Check app launches without crashing
         run: |
           test -s "dist/YouTube to MP3 Converter.app/Contents/Resources/AppIcon.icns"
